@@ -47,7 +47,11 @@ const upload = multer({
 });
 
 // Backend2 (FastAPI) configuration
-const BACKEND2_URL = process.env.BACKEND2_URL || "http://localhost:5000";
+const BACKEND2_URL = process.env.BACKEND2_URL || "http://127.0.0.1:5000";
+const BACKEND2_RECOMMENDATION_TIMEOUT_MS = parseInt(
+  process.env.BACKEND2_RECOMMENDATION_TIMEOUT_MS || "300000",
+  10
+);
 
 const processRequest = async (req, res) => {
   const startTime = Date.now();
@@ -114,7 +118,7 @@ const processRequest = async (req, res) => {
         plant_type: extractPlantType(topPrediction.disease),
       },
       {
-        timeout: 30000,
+        timeout: BACKEND2_RECOMMENDATION_TIMEOUT_MS,
       }
     );
 
@@ -187,6 +191,16 @@ const processRequest = async (req, res) => {
         success: false,
         message: "Invalid image format or corrupted file",
         error: "INVALID_IMAGE",
+      });
+    }
+
+    if (error.response?.status === 503) {
+      return res.status(503).json({
+        success: false,
+        message:
+          error.response?.data?.detail ||
+          "LLM service unavailable. Recommendation generation failed.",
+        error: "LLM_UNAVAILABLE",
       });
     }
 

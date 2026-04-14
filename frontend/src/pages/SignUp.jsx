@@ -110,10 +110,10 @@ const Signup = () => {
             <div className="inline-flex items-center space-x-3 mb-6">
               <img
                 src={logo}
-                alt="AgroAI Logo"
+                alt="Krishi-Setu Logo"
                 className="h-8 w-8 rounded-full"
               />
-              <h1 className="text-2xl font-bold text-white">AgroAI</h1>
+              <h1 className="text-2xl font-bold text-white">Krishi Setu</h1>
             </div>
             <div className="space-y-2">
               <h2 className="text-3xl font-bold text-white">

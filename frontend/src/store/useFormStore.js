@@ -31,6 +31,7 @@ export const useFormStore = create((set, get) => ({
         headers: {
           'Content-Type': 'multipart/form-data',
         },
+        timeout: 0,
       });
 
       if (res.data.success) {

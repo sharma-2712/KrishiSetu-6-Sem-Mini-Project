@@ -1,38 +1,50 @@
 import axios from 'axios';
 import fs from 'fs/promises';
+import { existsSync } from 'fs'; // Using sync for simple existence check
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// Helper to get the correct directory path with ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const translateContent = async (req, res) => {
-    const { lang } = req.params; // The target language (e.g., 'hi', 'ta')
+    const { lang } = req.params;
 
     const AZURE_KEY = process.env.AZURE_TRANSLATOR_KEY;
     const AZURE_REGION = process.env.AZURE_TRANSLATOR_REGION;
     const AZURE_ENDPOINT = 'https://api.cognitive.microsofttranslator.com/';
 
-    if (!AZURE_KEY || !AZURE_REGION) {
-        return res.status(500).json({ message: "Translator API credentials are not configured on the server." });
-    }
+    // 1. Define Paths
+    // Path to the source English file
+    const englishFilePath = path.join(__dirname, '..', '..', '..', 'frontend', 'src', 'locales', 'en', 'translation.json');
+    // Path to the target language folder and file
+    const targetDir = path.join(__dirname, '..', '..', '..', 'frontend', 'src', 'locales', lang);
+    const targetFilePath = path.join(targetDir, 'translation.json');
 
     try {
-        // 1. Construct the path to your frontend's base translation file
-        // It goes up from src/controller -> src -> backend1 -> SIH and then down into frontend
-        const filePath = path.join(__dirname, '..', '..', '..', 'frontend', 'src', 'locales', 'en', 'translation.json');
+        // 2. CHECK CACHE: If the translated file already exists, return it immediately
+        if (existsSync(targetFilePath)) {
+            const cachedData = await fs.readFile(targetFilePath, 'utf8');
+            console.log(`Serving cached translations for: ${lang}`);
+            return res.status(200).json(JSON.parse(cachedData));
+        }
 
-        // 2. Read the English content
-        const baseTranslation = await fs.readFile(filePath, 'utf8');
+        // 3. VALIDATE CREDENTIALS: Only check if we actually need to translate
+        if (!AZURE_KEY || !AZURE_REGION) {
+            return res.status(500).json({ message: "Translator API credentials not configured." });
+        }
+
+        // 4. READ ENGLISH CONTENT
+        const baseTranslation = await fs.readFile(englishFilePath, 'utf8');
         const englishJson = JSON.parse(baseTranslation);
 
-        // 3. Prepare data for Azure API
         const keys = Object.keys(englishJson);
         const values = Object.values(englishJson);
         const textToTranslate = values.map(value => ({ Text: value }));
 
-        // 4. Call Azure Translator
+        console.log(`Translating via Azure to: ${lang}...`);
+
+        // 5. CALL AZURE API
         const response = await axios({
             baseURL: AZURE_ENDPOINT,
             url: '/translate',
@@ -51,19 +63,24 @@ export const translateContent = async (req, res) => {
             responseType: 'json'
         });
 
-        // 5. Rebuild the JSON with translated text
+        // 6. REBUILD JSON
         const translatedJson = {};
-        const translations = response.data;
-        translations.forEach((translation, index) => {
+        response.data.forEach((translation, index) => {
             const originalKey = keys[index];
             translatedJson[originalKey] = translation.translations[0].text;
         });
 
-        // 6. Send the result to the frontend
+        // 7. STORE LOCALLY: Ensure directory exists and write the file
+        await fs.mkdir(targetDir, { recursive: true });
+        await fs.writeFile(targetFilePath, JSON.stringify(translatedJson, null, 2), 'utf8');
+        
+        console.log(`New translation saved for: ${lang}`);
+
+        // 8. SEND RESPONSE
         res.status(200).json(translatedJson);
 
     } catch (error) {
-        console.error("Azure Translation Error:", error.response ? error.response.data : error.message);
-        res.status(500).json({ message: "Failed to translate content." });
+        console.error("Translation Error:", error.response ? error.response.data : error.message);
+        res.status(500).json({ message: "Failed to translate or save content." });
     }
 };

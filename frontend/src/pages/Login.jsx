@@ -48,7 +48,7 @@ const Login = () => {
                 alt="AgroAI Logo"
                 className="h-8 w-8 rounded-full"
               />
-              <h1 className="text-2xl font-bold text-white">AgroAI</h1>
+              <h1 className="text-2xl font-bold text-white">Krishi Setu</h1>
             </div>
             <div className="space-y-2">
               <h2 className="text-3xl font-bold text-white">Welcome Back</h2>
