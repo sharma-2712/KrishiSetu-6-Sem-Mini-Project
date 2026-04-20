@@ -38,7 +38,7 @@ const SmartIrrigationAdvisorPage = () => {
     // 🌦️ Fetch Weather
     const fetchWeather = async () => {
       try {
-        const apiKey = import.meta.env.WEATHER_API_KEY; // 🔑 Store in .env
+        const apiKey = import.meta.env.VITE_WEATHER_API_KEY; // 🔑 Store in .env
         // console.log("KEY:",apiKey); // 🔴 Replace with your key
         
 

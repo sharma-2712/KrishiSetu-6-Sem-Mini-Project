@@ -4,7 +4,7 @@ import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
 import ContactUs from "./pages/ContactUs";
 import SoilHealth from "./pages/SoilHealth";
-import IrrigationAdvisor from "./pages/IrrigationAdvisor";
+// import IrrigationAdvisor from "./pages/IrrigationAdvisor";
 import FertilizerGuide from "./pages/FertilizerGuide";
 import DiseaseDetection from "./pages/DiseaseDetection";
 import Feature from "./pages/Feature";
@@ -63,7 +63,7 @@ const App = () => {
         <Route path="/about" element={<AboutUs />} />
         <Route path="/contactus" element={<ContactUs />} />
         <Route path="/soilhealth" element={authUser?<SoilHealth />:<Login />} />
-        <Route path="/irrigation" element={authUser?<IrrigationAdvisor />:<Login />} />
+        {/* <Route path="/irrigation" element={authUser?<IrrigationAdvisor />:<Login />} /> */}
         <Route path="/fertilizer" element={authUser?<FertilizerGuide />:<Login />} />
         <Route path="/disease" element={authUser?<DiseaseDetection />:<Login />} />
         <Route path="/features" element={authUser?<Feature />:<Login />} />

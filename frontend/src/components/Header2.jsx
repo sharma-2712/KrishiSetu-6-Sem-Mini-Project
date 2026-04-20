@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import { useAuthStore } from "../store/useAuthStore";
 import { useTranslation } from "react-i18next"; // Hooks for translation
@@ -8,10 +8,9 @@ import LanguagePicker from "./LanguagePicker";
 import logo from '../assets/Logo.png';
 
 const Header2 = () => {
-    const { t, i18n } = useTranslation(); // Destructure t and i18n
+    const { t } = useTranslation(); // Destructure t and i18n
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
-    const location = useLocation();
     const { authUser, logout } = useAuthStore();
     
     const headerRef = useRef(null);
@@ -26,7 +25,7 @@ const Header2 = () => {
         { name: t("features"), path: "/features" },
         { name: t("disease_detection"), path: "/disease" },
         { name: t("soil_health"), path: "/soilhealth" },
-        { name: t("irrigation_advisor"), path: "/irrigation" },
+        // { name: t("irrigation_advisor"), path: "/irrigation" },
         { name: t("fertilizer_guide"), path: "/fertilizer" },
     ];
 
