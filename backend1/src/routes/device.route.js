@@ -13,7 +13,7 @@ router.post("/data", async (req, res) => {
   try {
     // console.log("DEVICE API HIT");
 
-    const { value, userId, temperature } = req.body; // ✅ destructure temperature
+    const { value, userId, temperature, humidity, dhtTemp } = req.body;// ✅ destructure temperature
 
 
 
@@ -22,11 +22,7 @@ router.post("/data", async (req, res) => {
 }
     
 
-    await Moisture.create({
-      value,
-      user: userId,
-      temperature,
-    });
+    await Moisture.create({ value, temperature, humidity,airTemp: dhtTemp, user: userId });
 
     res.json({ message: "Data stored successfully" });
   } catch (error) {
